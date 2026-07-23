@@ -4,7 +4,7 @@ import { clearScores, loadScores, saveScore } from './scores';
 import './App.css';
 
 const GAME_SECONDS = 5 * 60;
-const WORD_COUNT = 20;
+const WORD_COUNT = 50;
 
 function formatTime(totalSeconds) {
   const m = Math.floor(totalSeconds / 60);
