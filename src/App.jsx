@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { pickWords } from './words';
 import { clearScores, loadScores, saveScore } from './scores';
+import ImposterGame from './ImposterGame';
 import './App.css';
 
 const GAME_SECONDS = 5 * 60;
@@ -12,7 +13,28 @@ function formatTime(totalSeconds) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-function Home({ onPickMode, onOpenScores }) {
+function NavBar({ active, onChange }) {
+  return (
+    <nav className="game-nav two" aria-label="Games">
+      <button
+        type="button"
+        className={active === 'charades' ? 'active' : ''}
+        onClick={() => onChange('charades')}
+      >
+        Charades
+      </button>
+      <button
+        type="button"
+        className={active === 'imposter' ? 'active' : ''}
+        onClick={() => onChange('imposter')}
+      >
+        Imposter
+      </button>
+    </nav>
+  );
+}
+
+function CharadesHome({ onPickMode, onOpenScores }) {
   return (
     <section className="screen home">
       <p className="eyebrow">Party game</p>
@@ -30,7 +52,7 @@ function Home({ onPickMode, onOpenScores }) {
         </button>
         <button type="button" className="diff-btn hard" onClick={() => onPickMode('hard')}>
           Hard
-          <span>Hard to act</span>
+          <span>Objects · life · feelings</span>
         </button>
       </div>
 
@@ -79,11 +101,11 @@ function Scores({ scores, onBack, onClear }) {
   );
 }
 
-function Game({ difficulty, onFinish, onCancel }) {
+function CharadesRound({ difficulty, onFinish, onCancel }) {
   const [words] = useState(() => pickWords(difficulty, WORD_COUNT));
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
-  const [phase, setPhase] = useState('ready'); // ready | playing
+  const [phase, setPhase] = useState('ready');
   const [secondsLeft, setSecondsLeft] = useState(GAME_SECONDS);
   const finishedRef = useRef(false);
   const scoreRef = useRef(0);
@@ -104,7 +126,6 @@ function Game({ difficulty, onFinish, onCancel }) {
 
   useEffect(() => {
     if (phase !== 'playing') return undefined;
-
     const id = window.setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
@@ -114,7 +135,6 @@ function Game({ difficulty, onFinish, onCancel }) {
         return prev - 1;
       });
     }, 1000);
-
     return () => window.clearInterval(id);
   }, [phase]);
 
@@ -126,10 +146,7 @@ function Game({ difficulty, onFinish, onCancel }) {
   }, [secondsLeft, phase]);
 
   const goNextWord = () => {
-    setIndex((prev) => {
-      if (prev + 1 >= words.length) return 0;
-      return prev + 1;
-    });
+    setIndex((prev) => (prev + 1 >= words.length ? 0 : prev + 1));
   };
 
   const handleGotIt = () => {
@@ -159,11 +176,9 @@ function Game({ difficulty, onFinish, onCancel }) {
           <br />
           Timer is <strong>5:00</strong>. It starts when you press Start.
         </p>
-
         <button type="button" className="start-btn" onClick={() => setPhase('playing')}>
           Start
         </button>
-
         <button type="button" className="link-btn center" onClick={onCancel}>
           Back
         </button>
@@ -204,11 +219,18 @@ function Game({ difficulty, onFinish, onCancel }) {
 }
 
 export default function App() {
+  const [activeGame, setActiveGame] = useState('charades');
   const [view, setView] = useState('home');
   const [difficulty, setDifficulty] = useState('easy');
   const [gameId, setGameId] = useState(0);
   const [scores, setScores] = useState(() => loadScores());
   const [toast, setToast] = useState('');
+
+  const switchGame = (game) => {
+    setActiveGame(game);
+    setView('home');
+    setToast('');
+  };
 
   const pickMode = (level) => {
     setDifficulty(level);
@@ -219,7 +241,6 @@ export default function App() {
 
   const finishGame = ({ difficulty: level, score, total, reason }) => {
     setView('home');
-
     const entry = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       difficulty: level,
@@ -228,44 +249,53 @@ export default function App() {
       playedAt: new Date().toISOString(),
     };
     setScores(saveScore(entry));
-
-    if (reason === 'timeup') {
-      setToast(`Time's up! Score saved: ${score}/${total}`);
-    } else {
-      setToast(`Round ended. Score saved: ${score}/${total}`);
-    }
-  };
-
-  const handleClearScores = () => {
-    clearScores();
-    setScores([]);
+    setToast(
+      reason === 'timeup'
+        ? `Time's up! Score saved: ${score}/${total}`
+        : `Round ended. Score saved: ${score}/${total}`,
+    );
   };
 
   return (
     <div className="app-shell">
-      {toast && view === 'home' && (
-        <div className="toast" role="status">
-          <span>{toast}</span>
-          <button type="button" onClick={() => setToast('')} aria-label="Dismiss">
-            ×
-          </button>
-        </div>
+      <NavBar active={activeGame} onChange={switchGame} />
+
+      {activeGame === 'charades' && (
+        <>
+          {toast && view === 'home' && (
+            <div className="toast" role="status">
+              <span>{toast}</span>
+              <button type="button" onClick={() => setToast('')} aria-label="Dismiss">
+                ×
+              </button>
+            </div>
+          )}
+
+          {view === 'home' && (
+            <CharadesHome onPickMode={pickMode} onOpenScores={() => setView('scores')} />
+          )}
+          {view === 'scores' && (
+            <Scores
+              scores={scores}
+              onBack={() => setView('home')}
+              onClear={() => {
+                clearScores();
+                setScores([]);
+              }}
+            />
+          )}
+          {view === 'game' && (
+            <CharadesRound
+              key={gameId}
+              difficulty={difficulty}
+              onFinish={finishGame}
+              onCancel={() => setView('home')}
+            />
+          )}
+        </>
       )}
 
-      {view === 'home' && (
-        <Home onPickMode={pickMode} onOpenScores={() => setView('scores')} />
-      )}
-      {view === 'scores' && (
-        <Scores scores={scores} onBack={() => setView('home')} onClear={handleClearScores} />
-      )}
-      {view === 'game' && (
-        <Game
-          key={gameId}
-          difficulty={difficulty}
-          onFinish={finishGame}
-          onCancel={() => setView('home')}
-        />
-      )}
+      {activeGame === 'imposter' && <ImposterGame key="imposter" />}
     </div>
   );
 }

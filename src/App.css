@@ -65,6 +65,211 @@ button {
     max(var(--shell-pad-x), var(--safe-left));
 }
 
+.game-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+  padding: 0.35rem;
+  border-radius: 999px;
+  background: var(--panel);
+}
+
+.game-nav.two {
+  grid-template-columns: 1fr 1fr;
+}
+
+.game-nav button {
+  border: 0;
+  border-radius: 999px;
+  min-height: 2.6rem;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+}
+
+.game-nav button.active {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--ink);
+}
+
+.brand.small {
+  font-size: 2.2rem;
+}
+
+.word-one.discuss {
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  max-width: 18ch;
+}
+
+.player-count-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 0.5rem 0 1rem;
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+
+.count-btn {
+  width: 3rem;
+  height: 3rem;
+  border: 0;
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--ink);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.count-btn:disabled {
+  opacity: 0.35;
+}
+
+.player-edit-list {
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+  width: 100%;
+}
+
+.player-edit-list label {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.player-edit-list span {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.player-edit-list input {
+  width: 100%;
+  border: 0;
+  border-radius: 0.8rem;
+  padding: 0.75rem 0.9rem;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+}
+
+.player-boxes {
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.player-box {
+  width: 100%;
+  border: 0;
+  border-radius: 1rem;
+  padding: 1rem 1.1rem;
+  min-height: 4rem;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.player-box span {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.player-box.seen,
+.player-box:disabled.seen {
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(244, 247, 246, 0.4);
+}
+
+.player-box.seen span {
+  color: rgba(183, 205, 201, 0.45);
+}
+
+.secret-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(8, 22, 21, 0.88);
+}
+
+.secret-card {
+  width: min(100%, 26rem);
+  border-radius: 1.25rem;
+  padding: 1.4rem 1.25rem 1.25rem;
+  background: linear-gradient(165deg, #1f5a56, #123734);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.secret-card h2 {
+  margin: 0.15rem 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+}
+
+.secret-label {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.secret-word {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 10vw, 3rem);
+  line-height: 1.1;
+}
+
+.secret-word.hint {
+  color: var(--medium);
+}
+
+.secret-note {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.start-btn.reveal {
+  background: var(--hard);
+  color: #2a100c;
+}
+
+.reveal-name {
+  color: var(--hard);
+}
+
+.imposter-setup,
+.imposter-deal {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+
 .screen {
   animation: rise 0.3s ease;
 }
@@ -82,7 +287,7 @@ button {
 
 .home,
 .ready {
-  min-height: calc(100dvh - 2rem - var(--safe-top) - var(--safe-bottom));
+  min-height: calc(100dvh - 5.5rem - var(--safe-top) - var(--safe-bottom));
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -560,17 +765,91 @@ button {
   }
 }
 
-/* xl — large desktops */
-@media (min-width: 1200px) {
-  :root {
-    --shell-max: 1100px;
+@media (min-width: 768px) {
+  .player-boxes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .game-nav {
+    max-width: 34rem;
   }
 
-  .home .brand {
-    font-size: 5rem;
+  .player-boxes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
 
-  .word-one {
-    font-size: 5rem;
-  }
+.secret-card.inline {
+  width: min(100%, 26rem);
+  margin: 0 auto;
+}
+
+.score-list.compact {
+  width: 100%;
+  max-width: 24rem;
+  margin-bottom: 1rem;
+}
+
+.password-actions {
+  grid-template-columns: 1fr 1.2fr;
+}
+
+.player-box.picked {
+  outline: 2px solid var(--easy);
+  background: rgba(62, 207, 142, 0.2);
+}
+
+.team-pill {
+  display: inline-block;
+  margin: 0 0 0.5rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #102422;
+}
+
+.team-pill.mafia {
+  background: var(--hard);
+}
+
+.team-pill.town {
+  background: var(--easy);
+}
+
+.section-label {
+  margin: 0.85rem 0 0.35rem;
+  font-weight: 800;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.secret-word.danger-text {
+  color: var(--hard);
+}
+
+.secret-word.safe-text {
+  color: var(--easy);
+}
+
+.game-log {
+  width: 100%;
+  max-width: 24rem;
+  margin: 0.5rem 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.9rem;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.game-log p {
+  margin: 0.25rem 0;
+}
+
+.start-btn:disabled {
+  opacity: 0.45;
 }
